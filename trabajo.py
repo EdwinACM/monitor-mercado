@@ -109,7 +109,7 @@ def _p(pdf, texto, size=9.8, alto=4.9, color=None, italic=False, ancho=None, esp
     pdf.set_x(x or ML)
     pdf.set_font("Barlow", "I" if italic else "", size)
     pdf.set_text_color(*(color or NEGRO))
-    pdf.multi_cell(ancho or ANCHO, alto, texto, new_x="LEFT", new_y="NEXT", align="J")
+    pdf.multi_cell(ancho or ANCHO, alto, texto.replace(" %", "\u00a0%"), new_x="LEFT", new_y="NEXT", align="J")
     pdf.set_x(ML)
     pdf.ln(esp)
 
@@ -352,32 +352,30 @@ def _indice_intro(pdf, d, paginas, acc, ipc, sp):
     pdf.set_x(ML)
     pdf.set_font("Barlow", "B", 12)
     pdf.set_text_color(*GUINDA)
-    pdf.multi_cell(ANCHO, 5.8, f"En {acc[0]['stats']['n']} días de mercado, {mejor['nombre']} ganó {mejor['efectivo']:+.2f} % y {peor['nombre']} perdió "
-                               f"{abs(peor['efectivo']):.2f} %, mientras el IPC apenas se movió {ipc['efectivo']:+.2f} %.", new_x="LMARGIN", new_y="NEXT")
+    pdf.multi_cell(ANCHO, 5.8, f"En {acc[0]['stats']['n']} días de mercado {mejor['nombre']} ganó {mejor['efectivo']:+.2f} % y {peor['nombre']} perdió "
+                               f"{abs(peor['efectivo']):.2f} % mientras el IPC apenas se movió {ipc['efectivo']:+.2f} %", new_x="LMARGIN", new_y="NEXT")
     pdf.ln(2.4)
-    _p(pdf, "En el seminario se vio cómo leer la pizarra de precios de una acción, cómo calcular su variación y su rendimiento y cómo describirlos con "
-            "estadística. Este trabajo aplica esos cálculos a datos reales y al periodo completo: el último hecho de cinco acciones que cotizan en Estados "
-            "Unidos, Apple, Microsoft, NVIDIA, Tesla y "
-            f"Coca-Cola, del {_flarga(d['inicio'])} al {_flarga(d['ultimo'])}, comparado con el S&P/BMV IPC de la Bolsa Mexicana de Valores.")
-    _p(pdf, "De cada día se calculó la variación porcentual frente al último hecho del día anterior, y de esa columna salen el rendimiento promedio, la "
-            "dispersión y la distancia de cada día respecto a su promedio. El rendimiento efectivo se calcula aparte, con el primer y el último precio, "
-            "porque mide lo que ganó o perdió quien compró al inicio y vendió al final. No descuenta comisiones; con la comisión máxima de 1.0 % más IVA "
-            "que marcan las láminas para la renta variable, el resultado neto de quien compra y vende sería algo menor.")
-    _p(pdf, "Los precios vienen de Yahoo Finance y los datos de cada empresa, de los reportes anuales que entregan a la Securities and Exchange Commission. "
-            "La comparación tiene un detalle, las acciones cotizan en dólares y el IPC en pesos, por lo que una parte de la diferencia es tipo de cambio. "
-            f"Por ello también se usa el S&P 500, que en el mismo periodo rindió {sp['efectivo']:+.2f} %.")
+    _p(pdf, "En el seminario se vio cómo leer la pizarra de precios de una acción y cómo calcular y describir con estadística su variación y su "
+            "rendimiento. Este trabajo aplica esos cálculos al último hecho de Apple, Microsoft, NVIDIA, Tesla y Coca-Cola entre el "
+            f"{_flarga(d['inicio'])} y el {_flarga(d['ultimo'])} y lo compara con el S&P/BMV IPC de la Bolsa Mexicana de Valores.")
+    _p(pdf, "Con el último hecho de cada día se calculó su variación porcentual frente al del día anterior y de esa columna salen el rendimiento "
+            "promedio y la dispersión de cada acción. El rendimiento efectivo se obtiene aparte con el primer y el último precio porque mide lo que ganó o "
+            "perdió quien compró al inicio y vendió al final sin descontar la comisión de 1.0 % más IVA que marcan las láminas para la renta variable.")
+    _p(pdf, "Los precios vienen de Yahoo Finance y los datos de cada empresa salen de los reportes anuales que entregan a la Securities and Exchange "
+            "Commission. Como las acciones cotizan en dólares y el IPC en pesos una parte de la diferencia entre ellos es tipo de cambio y por eso también se "
+            f"usa el S&P 500 que en el mismo periodo rindió {sp['efectivo']:+.2f} %.")
     pdf.ln(2)
     pdf.set_x(ML)
     pdf.set_font("BarlowC", "B", 17)
     pdf.set_text_color(*GUINDA)
     pdf.cell(ANCHO, 9, "Objetivo de aprendizaje", new_x="LMARGIN", new_y="NEXT")
     pdf.ln(1)
-    _p(pdf, "Aplicar a datos reales las fórmulas de rendimiento y de estadística descriptiva vistas en el seminario, y llegar con ellas a una decisión de "
-            "inversión que se pueda defender con números. En concreto:", esp=1.4)
-    puntos = ["Calcular la variación porcentual diaria de cada acción y del índice, y ordenarlas en una sola tabla.",
-              "Obtener el rendimiento efectivo del periodo y el rendimiento promedio diario, y distinguir para qué sirve cada uno.",
-              "Medir la dispersión con desviación estándar, varianza, rango, curtosis y coeficiente de asimetría, y leer qué dice cada una sobre el riesgo.",
-              "Comparar cada acción contra el índice y decidir con esos números cuál comprar, cuál mantener y cuál vender."]
+    _p(pdf, "Aplicar a datos reales las fórmulas de rendimiento y de estadística descriptiva vistas en el seminario para llegar a una decisión de "
+            "inversión que se pueda defender con números. En concreto se busca", esp=1.4)
+    puntos = ["calcular la variación porcentual diaria de cada acción y del índice y ordenarlas en una sola tabla",
+              "obtener el rendimiento efectivo del periodo y el rendimiento promedio diario y distinguir para qué sirve cada uno",
+              "medir la dispersión con la desviación estándar y la varianza junto con el rango, la curtosis y la asimetría para leer qué dice cada una del riesgo",
+              "comparar cada acción contra el índice y decidir con esos números cuál comprar, cuál mantener y cuál vender"]
     for i, t in enumerate(puntos, 1):
         y = pdf.get_y()
         pdf.set_fill_color(*GUINDA)
@@ -411,16 +409,16 @@ def _activos(pdf, d, acc, ipc, fichas_):
     alto_v, bajo_v = max(con_pvl, key=lambda k: m[k]["pvl"]), min(con_pvl, key=lambda k: m[k]["pvl"])
     todas_prima = all(m[k]["pvl"] > 1 for k in con_pvl)
     _pagina(pdf, "Características de los activos", 2,
-            "Las cinco cotizan con prima: su precio supera su valor en libros" if todas_prima else "Precio de mercado frente a valor en libros")
-    _p(pdf, "Una acción es un título de crédito que representa una parte alícuota del capital social de una empresa, y su emisor siempre es una "
-            "persona moral. Las cinco emisoras colocan acciones ordinarias de una sola serie, que dan derecho a recibir dividendos, a la parte "
-            "proporcional en caso de liquidación, a la suscripción preferente de nuevas acciones y a votar en la asamblea de accionistas.")
-    _p(pdf, "El valor nominal es la parte proporcional del capital social pagado y queda fijo en el título; en Estados Unidos se le llama valor par "
-            "y Apple lo fija en una cienmilésima de dólar. El valor de mercado, en cambio, lo determinan la oferta y la demanda cada día, y el último "
-            "hecho de cada sesión es el precio que se usa para calcular los rendimientos.")
+            "Las cinco acciones cotizan por encima de su valor en libros" if todas_prima else "Precio de mercado frente a valor en libros")
+    _p(pdf, "Una acción es un título de crédito que representa una parte alícuota del capital social de una empresa y su emisor siempre es una persona "
+            "moral. Las cinco emisoras colocan acciones ordinarias de una sola serie que dan derecho a cobrar dividendos y la parte proporcional en caso de "
+            "liquidación, a suscribir primero las nuevas acciones y a votar en la asamblea de accionistas.")
+    _p(pdf, "El valor nominal es la parte proporcional del capital social pagado y queda fijo en el título. En Estados Unidos se le llama valor par y "
+            "Apple lo fija en una cienmilésima de dólar mientras que el valor de mercado cambia cada día con la oferta y la demanda, y el último hecho de "
+            "cada sesión es el precio con el que se calculan los rendimientos.")
     _p(pdf, "Para saber si una acción está cara frente a sus libros se usa el múltiplo precio/valor en libros (P/VL), donde el valor en libros es el "
-            "capital contable entre el número de acciones. Si el P/VL es mayor que 1 la acción cotiza con prima, porque el mercado le reconoce "
-            f"historia, imagen o crecimiento; si es menor que 1, cotiza con descuento. Aquí va de {m[bajo_v]['pvl']:.1f} veces en {nom[bajo_v]} a "
+            "capital contable entre el número de acciones. Cuando el P/VL es mayor que 1 la acción cotiza con prima porque el mercado le reconoce historia, "
+            f"imagen o crecimiento y cuando es menor que 1 cotiza con descuento. Aquí va de {m[bajo_v]['pvl']:.1f} veces en {nom[bajo_v]} a "
             f"{m[alto_v]['pvl']:.1f} en {nom[alto_v]}.")
     mm = lambda v: f"{v:,.0f}" if v is not None else "s/d"
     dd = lambda v, dec=2: f"{v:,.{dec}f}" if v is not None else "s/d"
@@ -445,14 +443,14 @@ def _activos(pdf, d, acc, ipc, fichas_):
     _sub(pdf, "Datos del título", esp=1.6)
     y = _tabla(pdf, ["Concepto"] + [x["clave"] for x in acc], filas, (60, 24, 24, 24, 24, 24), estilos=est, size=8.1, alto=3.9, pad=0.75, y=pdf.get_y())
     pdf.set_y(y + 1.4)
-    _p(pdf, "Valores de la SEC (EDGAR), último ejercicio anual de cada empresa; UPA del ejercicio anual. La bursatilidad oficial de la BMV es un índice "
-            "de 0 a 10 (nula, mínima, baja, media y alta) que combina importe negociado, número de operaciones, días operados y rotación. No se publica para "
-            "emisoras de Estados Unidos y no hay dato público del número de operaciones, por eso aquí se ordenan por el importe operado al día.",
+    _p(pdf, "Las cifras vienen de la SEC (EDGAR) y corresponden al último ejercicio anual de cada empresa. La BMV mide la bursatilidad con un índice de "
+            "0 a 10 que combina importe negociado, número de operaciones, días operados y rotación, pero no lo publica para emisoras de Estados Unidos ni "
+            "hay un dato público de sus operaciones, así que aquí se ordenan por el importe operado al día.",
        size=7.9, alto=3.9, color=GRIS, esp=1)
     _sub(pdf, "El índice de referencia", esp=1.4)
-    _p(pdf, "El IPC es el principal índice de la Bolsa Mexicana de Valores. Mide la variación de precios de una muestra de 35 emisoras de distintos "
-            "sectores, elegidas por su bursatilidad y ponderadas por su valor de capitalización, y su variación diaria se calcula igual que el "
-            "rendimiento de una acción: nivel de hoy entre nivel de ayer, menos uno, por cien.", size=9.2, alto=4.6, esp=1.6)
+    _p(pdf, "El IPC es el principal índice de la Bolsa Mexicana de Valores y mide la variación de precios de una muestra de 35 emisoras de distintos "
+            "sectores que se eligen por su bursatilidad y se ponderan por su valor de capitalización. Su variación diaria se calcula igual que la de una "
+            "acción con el nivel de hoy entre el de ayer menos uno por cien.", size=9.2, alto=4.6, esp=1.6)
     _tabla(pdf, ["Índice", "Mercado", "Unidad", "Nivel inicial", "Nivel final", "Rendimiento (%)", "Días"],
            [["S&P/BMV IPC", "Bolsa Mexicana de Valores", "Puntos", _n(ipc["pi"]), _n(ipc["pf"]), _n(ipc["efectivo"], True), str(ipc["stats"]["n"])]],
            (32, 46, 18, 24, 24, 26, 12), ["LEFT", "LEFT", "LEFT"] + ["RIGHT"] * 4, {(0, 5): _color(ipc["efectivo"])}, size=8.3, alto=4.2, y=pdf.get_y())
@@ -461,8 +459,8 @@ def _activos(pdf, d, acc, ipc, fichas_):
 # ------------------------------------------------------------------------------ 4. las emisoras
 def _emisoras(pdf, d, acc, fichas_, guia):
     _pagina(pdf, "Las emisoras", 3, "Tres tecnológicas, una automotriz y una refresquera")
-    _p(pdf, "Cada bloque reúne lo que debe contener el título de una acción (denominación, domicilio, constitución y objeto social) y los "
-            "indicadores de la pizarra de precios: último hecho, máximo, mínimo, utilidad por acción y múltiplos.", size=9, alto=4.5, esp=2)
+    _p(pdf, "Cada bloque reúne lo que debe contener el título de una acción y los indicadores de la pizarra de precios con el último hecho, el máximo "
+            "y el mínimo del periodo, la utilidad por acción y los múltiplos.", size=9, alto=4.5, esp=2)
     for i, it in enumerate(acc):
         f = fichas_[it["clave"]]
         g = guia.get(it["ticker"], {})
@@ -498,7 +496,7 @@ def _emisoras(pdf, d, acc, fichas_, guia):
         pdf.set_xy(sx, yo)
         pdf.set_font("Barlow", "", 6.6)
         pdf.set_text_color(*GRIS)
-        pdf.cell(52, 3, "Último hecho, 1 de marzo a 25 de noviembre")
+        pdf.cell(52, 3, "Último hecho del 1 de marzo al 25 de noviembre")
         _trazo(pdf, sx, yo + 4, 52, 7.5, [v for _, v in it["serie"]], col, 0.45)
         pdf.set_xy(sx, yo + 12)
         pdf.set_font("Barlow", "B", 7.2)
@@ -529,7 +527,7 @@ def _emisoras(pdf, d, acc, fichas_, guia):
         pdf.set_line_width(1.1)
         pdf.line(ML, y0 + 0.6, ML, yy + 8.2)
         pdf.set_y(yy + 10.4)
-    _p(pdf, "Cifras en dólares. UPA y dividendo del último ejercicio anual reportado a la SEC; P/U y P/VL con el último hecho del 25 de noviembre.",
+    _p(pdf, "Cifras en dólares con la UPA y el dividendo del último ejercicio anual reportado a la SEC y los múltiplos calculados con el último hecho del 25 de noviembre",
        size=7.6, alto=3.8, color=GRIS, esp=0)
 
 
@@ -544,7 +542,7 @@ def _tabla_variaciones(pdf, d, acc, ipc, var):
     pdf.set_xy(ML, y)
     pdf.set_font("Barlow", "", 8.2)
     pdf.set_text_color(*GRIS)
-    pdf.cell(118, 4.4, "Variación % = último hecho del día frente al del día anterior. Fechas de 2026. Guion: esa bolsa no operó.")
+    pdf.cell(118, 4.4, "Variación % del último hecho frente al del día anterior en fechas de 2026 (el guion indica que esa bolsa no operó)")
     for k, (tinta, etq) in enumerate(((TINTA_SUBE, "Subió 3 % o más"), (TINTA_BAJA, "Bajó 3 % o más"))):
         xx = ML + 122 + k * 29
         pdf.set_fill_color(*tinta)
@@ -630,8 +628,8 @@ def _graficas(pdf, d, acc, ipc, var):
     items = acc + [ipc]
     mejor, peor = max(acc, key=lambda x: x["efectivo"]), min(acc, key=lambda x: x["efectivo"])
     _pagina(pdf, "Gráficas de las variaciones", 5, f"{mejor['nombre']} terminó con {mejor['efectivo']:+.2f} % y {peor['nombre']} con {peor['efectivo']:+.2f} %")
-    _p(pdf, "Arriba, lo que suman las variaciones día con día: el rendimiento acumulado de cada activo. Abajo, la tabla anterior dibujada como barras, una "
-            "por día, todas con la misma escala para poder compararlas.", size=9.2, alto=4.6, esp=1.6)
+    _p(pdf, "Arriba aparece lo que suman las variaciones día con día, que es el rendimiento acumulado de cada activo, y abajo la tabla anterior dibujada "
+            "con una barra por día y la misma escala para los seis.", size=9.2, alto=4.6, esp=1.6)
     fechas = [f for f in d["fechas"] if any(f in var[x["clave"]] for x in items)]
     # rendimiento acumulado con etiquetas al final de cada línea
     y = pdf.get_y() + 1
@@ -663,7 +661,7 @@ def _graficas(pdf, d, acc, ipc, var):
     pdf.set_xy(ML, y)
     pdf.set_font("Barlow", "B", 8.6)
     pdf.set_text_color(*NEGRO)
-    pdf.cell(ANCHO, 4.6, f"Variación diaria (%), escala de -{lim:g} a +{lim:g}")
+    pdf.cell(ANCHO, 4.6, f"Variación diaria en porcentaje con escala de menos {lim:g} a más {lim:g}")
     y += 8.5
     fila_h = (PIE - 14 - y) / len(items)
     for i, x in enumerate(items):
@@ -680,8 +678,9 @@ def _graficas(pdf, d, acc, ipc, var):
     _fechas_eje(pdf, ML + 22, y + len(items) * fila_h - 2.4, ANCHO - 22, fechas)
     orden = sorted(items, key=lambda x: -x["stats"]["desv"])
     pdf.set_y(y + len(items) * fila_h + 2.4)
-    _p(pdf, f"Las franjas más anchas son las de {orden[0]['clave']} y {orden[1]['clave']}; las más angostas, las de {orden[-2]['clave']} y {orden[-1]['clave']}. "
-            "Los números junto a una barra son días que se salieron de la escala.", size=8.2, alto=4.1, color=GRIS, esp=0)
+    y_ = lambda a, b: f"{a} {'e' if b.upper().startswith(('I', 'HI')) else 'y'} {b}"
+    _p(pdf, f"Las franjas más anchas son las de {y_(orden[0]['clave'], orden[1]['clave'])} y las más angostas las de {y_(orden[-2]['clave'], orden[-1]['clave'])}, "
+            "mientras que los números junto a una barra marcan los días que se salieron de la escala.", size=8.2, alto=4.1, color=GRIS, esp=0)
 
 
 # ------------------------------------------------------------------------------ 7. estadística
@@ -693,7 +692,7 @@ def _dispersion(pdf, x0, y0, w, h, items):
     pdf.cell(w, 4.4, "Riesgo contra rendimiento", new_x="LEFT", new_y="NEXT")
     pdf.set_font("Barlow", "", 6.8)
     pdf.set_text_color(*GRIS)
-    pdf.cell(w, 3.4, "Vertical: rendimiento efectivo (%). Arriba y a la izquierda es mejor.")
+    pdf.cell(w, 3.4, "Rendimiento efectivo en el eje vertical, mejor arriba a la izquierda")
     gx, gy, gw, gh = x0 + 11, y0 + 12, w - 13, h - 20
     ys = [x["efectivo"] for _, x in items]
     lo, hi, py = _ejes(pdf, gx, gy, gw, gh, min(ys + [0]), max(ys + [0]))
@@ -723,8 +722,8 @@ def _estadistica(pdf, d, acc, ipc, var):
     nombre_ = lambda x: "el IPC" if x["indice"] else x["nombre"]
     _pagina(pdf, "Estadística de los rendimientos", 6, f"{nombre_(vol_[-1]).capitalize() if vol_[-1]['indice'] else nombre_(vol_[-1])} fue "
             f"{vol_[-1]['stats']['desv'] / vol_[0]['stats']['desv']:.1f} veces más volátil que {nombre_(vol_[0])}")
-    _p(pdf, "Todas las medidas salen de la columna de variación diaria, con las definiciones que usa Excel para una muestra. El rendimiento efectivo "
-            "se calcula con los precios inicial y final, no con el promedio de las variaciones.", size=9.2, alto=4.6, esp=1.8)
+    _p(pdf, "Todas las medidas salen de la columna de variación diaria con las definiciones que usa Excel para una muestra, salvo el rendimiento "
+            "efectivo que se calcula con los precios inicial y final.", size=9.2, alto=4.6, esp=1.8)
     y = pdf.get_y()
     pdf.set_draw_color(*GRIS_SUAVE)
     pdf.set_line_width(0.25)
@@ -778,16 +777,15 @@ def _estadistica(pdf, d, acc, ipc, var):
     _sub(pdf, "Cómo se lee", esp=0, ancho=tw)
     T = dict(size=8.7, alto=4.3, esp=1.4, ancho=tw)
     _p(pdf, f"El promedio diario va de {e(med[0], 'media'):+.4f} % en {med[0]['clave']} a {e(med[-1], 'media'):+.4f} % en {med[-1]['clave']} y describe el "
-            f"día típico, mientras que el efectivo encadena los {e(med[-1], 'n')} días. El error típico de {med[-1]['clave']} ({e(med[-1], 'error'):.4f}) es del "
-            "tamaño de su media, así que el promedio diario no basta para decir que una acción gana más que otra.", **T)
-    t_med = (f"En {k_med} de los {len(items)} la mediana queda arriba de la media, por unas pocas sesiones muy malas." if k_med * 2 >= len(items) else
-             f"En {len(items) - k_med} de los {len(items)} la media queda arriba de la mediana, por unas pocas sesiones muy buenas.")
-    _p(pdf, t_med + (" La moda casi no aporta: ningún activo repite una variación exacta." if not n_moda else f" Solo {n_moda} repiten una variación exacta."), **T)
-    _p(pdf, f"{vol[-1]['clave']} se movió {e(vol[-1], 'desv'):.2f} % al día y {vol[0]['clave']} {e(vol[0], 'desv'):.2f} %, "
-            f"{e(vol[-1], 'desv') / e(vol[0], 'desv'):.1f} veces menos. La curtosis es positiva en "
-            + (f"los {len(items)}" if k_cur == len(items) else f"{k_cur} de los {len(items)}") +
-            f": hubo más días extremos que en una distribución normal. La asimetría es negativa solo en {_junta(neg, 'ninguno')}, donde las caídas "
-            "fuertes pesaron más que las subidas.", **T)
+            f"día típico mientras que el efectivo encadena los {e(med[-1], 'n')} días. Como el error típico de {med[-1]['clave']} ({e(med[-1], 'error'):.4f}) es del "
+            "tamaño de su media el promedio diario no basta para decir que una acción gana más que otra.", **T)
+    cuantos = lambda k: f"los {len(items)} activos" if k == len(items) else f"{k} de los {len(items)} activos"
+    t_med = (f"En {cuantos(k_med)} la mediana queda arriba de la media por unas pocas sesiones muy malas" if k_med * 2 >= len(items) else
+             f"En {cuantos(len(items) - k_med)} la media queda arriba de la mediana por unas pocas sesiones muy buenas")
+    _p(pdf, t_med + (" y ningún activo repite una variación exacta, así que la moda casi no aporta." if not n_moda else f" y solo {n_moda} repiten una variación exacta."), **T)
+    _p(pdf, f"{vol[-1]['clave']} se movió {e(vol[-1], 'desv'):.2f} % al día y {vol[0]['clave']} {e(vol[0], 'desv'):.2f} %, que es "
+            f"{e(vol[-1], 'desv') / e(vol[0], 'desv'):.1f} veces menos. La curtosis es positiva en {cuantos(k_cur)} porque hubo más días extremos que en una "
+            f"distribución normal y la asimetría solo es negativa en {_junta(neg, 'ninguno')}, donde las caídas fuertes pesaron más que las subidas.", **T)
     _dispersion(pdf, ML + tw + 4, y, 68, PIE - y - 2, list(enumerate(items)))
 
 
@@ -855,21 +853,21 @@ def _conclusion(pdf, d, acc, ipc, sp, fichas_):
     NUM = {0: "ninguna", 1: "una", 2: "dos", 3: "tres", 4: "cuatro", 5: "las cinco"}
     arriba = sum(1 for x in acc if x["efectivo"] > max(sp["efectivo"], ipc["efectivo"]))
     abajo = sum(1 for x in acc if x["efectivo"] < min(sp["efectivo"], ipc["efectivo"]))
-    _p(pdf, f"En el periodo el S&P 500 rindió {sp['efectivo']:+.2f} % y el IPC {ipc['efectivo']:+.2f} %. Contra esas dos referencias, {NUM[arriba]} de las cinco "
-            f"acciones quedaron arriba de ambas y {NUM[abajo]} abajo. La regla de decisión es sencilla: si la acción rindió más que el S&P 500 y su volatilidad "
-            "anual es baja o media (menor a 35 %), se compra; si rindió más con volatilidad alta, se mantiene; si quedó debajo del índice, se vende. Se compara "
-            "contra el S&P 500 porque las cinco cotizan en dólares.", size=9.4, alto=4.7, esp=3)
+    _p(pdf, f"En el periodo el S&P 500 rindió {sp['efectivo']:+.2f} % y el IPC {ipc['efectivo']:+.2f} %, y frente a esas dos referencias {NUM[arriba]} de las "
+            f"cinco acciones quedaron arriba de ambas y {NUM[abajo]} abajo. La regla de decisión compra la acción que rindió más que el S&P 500 con una "
+            "volatilidad anual baja o media (menor a 35 %), mantiene la que rindió más con volatilidad alta y vende la que quedó debajo del índice. "
+            "Se compara contra el S&P 500 porque las cinco cotizan en dólares.", size=9.4, alto=4.7, esp=3)
     y = _diferencias(pdf, pdf.get_y(), acc, dec)
     pdf.set_y(y + 1)
     beta_max = max(acc, key=lambda x: (dec[x["clave"]][3] or {}).get("beta") or -9)["clave"]
     for i, it in enumerate(acc):
         d_, c_, dif, b, f = dec[it["clave"]]
         if b and b["beta"] > 1.3 and it["clave"] == beta_max:
-            com = f"es la más sensible al mercado del grupo, por cada punto que se movió el S&P 500 ella se movió {b['beta']:.2f}"
+            com = f"es la más sensible al mercado del grupo porque por cada punto que se movió el S&P 500 ella se movió {b['beta']:.2f}"
         elif b and b["beta"] < 0:
-            com = f"con beta de {b['beta']:.2f} se movió al revés del índice, por eso amortigua una cartera cargada de tecnología"
+            com = f"con beta de {b['beta']:.2f} se movió al revés del índice y por eso amortigua una cartera cargada de tecnología"
         elif b and b["beta"] > 1.3:
-            com = f"también amplifica al mercado, con beta de {b['beta']:.2f}"
+            com = f"también amplifica al mercado con una beta de {b['beta']:.2f}"
         elif b and b["beta"] > 0.8:
             com = f"con beta de {b['beta']:.2f} se mueve casi al ritmo del mercado"
         else:
@@ -883,15 +881,15 @@ def _conclusion(pdf, d, acc, ipc, sp, fichas_):
         pdf.cell(13, 4.5, it["clave"])
         pdf.set_font("Barlow", "", 9)
         pdf.set_text_color(*NEGRO)
-        pdf.multi_cell(ANCHO - 13, 4.5, f"Volatilidad anual {f['nivel']} ({f['vol']:.2f} %); {com}. Su peor día fue el {R.fecha_corta(fpeor)}, con {peor:+.2f} %.",
+        pdf.multi_cell(ANCHO - 13, 4.5, f"Tuvo volatilidad anual {f['nivel']} de {f['vol']:.2f} % y {com}, y su peor día fue el {R.fecha_corta(fpeor)} con {peor:+.2f} %.",
                        new_x="LMARGIN", new_y="NEXT", align="J")
         pdf.ln(1)
-    texto = (f"La cartera se armaría con {_junta(comprar)}, que le ganaron al índice sin una volatilidad alta. " if comprar else "")
+    texto = (f"La cartera se armaría con {_junta(comprar)} porque le ganaron al índice sin una volatilidad alta" if comprar else "")
     if mantener:
-        texto += f"{_junta(mantener)} se mantendría como posición secundaria, el rendimiento está pero viene con oscilaciones grandes. "
+        texto += f", {_junta(mantener)} quedaría como posición secundaria porque su rendimiento viene con oscilaciones grandes"
     peores = sorted(acc, key=lambda x: -x["stats"]["desv"])[:len(vender)]
-    extra = " y además fueron las más volátiles del grupo" if {x["clave"] for x in peores} == set(vender) else ""
-    texto += f"{_junta(vender)} se venderían: quedaron debajo del índice{extra}."
+    extra = ", además de ser las más volátiles del grupo" if {x["clave"] for x in peores} == set(vender) else ""
+    texto += (" mientras que " if texto else "") + f"{_junta(vender)} se venderían porque quedaron debajo del índice{extra}."
     y = pdf.get_y() + 3.4
     pdf.set_xy(ML + 6, y)
     pdf.set_font("Barlow", "B", 7.8)
@@ -901,13 +899,13 @@ def _conclusion(pdf, d, acc, ipc, sp, fichas_):
     pdf.set_x(ML + 6)
     pdf.set_font("BarlowC", "B", 14)
     pdf.set_text_color(*GUINDA)
-    pdf.multi_cell(ANCHO - 6, 6.4, texto, new_x="LMARGIN", new_y="NEXT")
+    pdf.multi_cell(ANCHO - 6, 6.4, texto.replace(" %", "\u00a0%"), new_x="LMARGIN", new_y="NEXT", align="L")
     pdf.set_fill_color(*GUINDA)
     pdf.rect(ML, y, 1.6, pdf.get_y() - y, "F")
     pdf.ln(2.6)
-    _p(pdf, f"Aun así, el ejercicio tiene límites, son {acc[0]['stats']['n']} días de un solo periodo y la estadística describe lo que ya pasó. Para invertir "
-            "habría que repetirlo en otros periodos, revisar los estados financieros completos y considerar el tipo de cambio, que para un inversionista "
-            "mexicano cambia el resultado de cualquier acción comprada en dólares. Fuentes: Yahoo Finance y Securities and Exchange Commission (EDGAR).",
+    _p(pdf, f"Aun así el ejercicio tiene límites porque son {acc[0]['stats']['n']} días de un solo periodo y la estadística describe lo que ya pasó. Para "
+            "invertir habría que repetirlo en otros periodos y revisar los estados financieros completos sin olvidar el tipo de cambio, que para un "
+            "inversionista mexicano cambia el resultado de cualquier acción comprada en dólares. Fuentes: Yahoo Finance y Securities and Exchange Commission (EDGAR).",
        size=8.6, alto=4.3, color=GRIS, esp=0)
 
 
