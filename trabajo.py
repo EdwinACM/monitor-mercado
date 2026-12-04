@@ -22,6 +22,9 @@ GUINDA, NEGRO, GRIS, BLANCO = EJ.GUINDA, EJ.NEGRO, EJ.GRIS, EJ.BLANCO
 GUINDA_SUAVE, GRIS_SUAVE = EJ.GUINDA_SUAVE, EJ.GRIS_SUAVE
 SUBE, BAJA, COLORES = EJ.SUBE, EJ.BAJA, EJ.COLORES
 TINTA_SUBE, TINTA_BAJA = (222, 240, 230), (249, 226, 223)
+ORO = (184, 137, 46)           # acento discreto, no es color oficial del IPN
+GUINDA_OSC = (79, 6, 48)
+ZEBRA = (244, 244, 246)
 AUTOR, ASESOR, INTEGRANTES = EJ.AUTOR, EJ.ASESOR, EJ.INTEGRANTES
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
 SECCIONES = ["Introducción y objetivo de aprendizaje", "Características de los activos", "Las emisoras",
@@ -42,6 +45,8 @@ class _Doc(FPDF):
             return
         self.set_fill_color(*GUINDA)
         self.rect(0, 0, 6, H, "F")
+        self.set_fill_color(*ORO)
+        self.rect(6.8, 0, 0.6, H, "F")
         self.set_draw_color(*GRIS_SUAVE)
         self.set_line_width(0.2)
         self.line(ML, 17, W - ML, 17)
@@ -81,18 +86,23 @@ def _pagina(pdf, seccion, numero, titular):
     pdf.seccion = seccion
     pdf.add_page()
     pdf.set_xy(ML, 25)
+    if numero:
+        pdf.set_font("Barlow", "B", 8.4)
+        pdf.set_text_color(*ORO)
+        pdf.cell(9, 4.6, f"{numero:02d}")
     pdf.set_font("Barlow", "B", 8.4)
     pdf.set_text_color(*GUINDA)
-    pdf.cell(ANCHO, 4.6, (f"{numero:02d}    " if numero else "") + seccion.upper(), new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(ANCHO - 9, 4.6, seccion.upper(), new_x="LMARGIN", new_y="NEXT")
     pdf.ln(1.4)
     pdf.set_x(ML)
     pdf.set_font("BarlowC", "B", 19.5)
     pdf.set_text_color(*NEGRO)
     pdf.multi_cell(ANCHO, 8.4, titular, new_x="LMARGIN", new_y="NEXT", align="L")
     y = pdf.get_y() + 2.4
-    pdf.set_draw_color(*GUINDA)
-    pdf.set_line_width(0.9)
-    pdf.line(ML, y, ML + 16, y)
+    pdf.set_fill_color(*GUINDA)
+    pdf.rect(ML, y - 0.5, 16, 1.1, "F")
+    pdf.set_fill_color(*ORO)
+    pdf.rect(ML + 16, y - 0.5, 8, 1.1, "F")
     pdf.set_y(y + 4.6)
 
 
@@ -144,7 +154,7 @@ def _tabla(pdf, cols, filas, anchos, aligns=None, estilos=None, size=8.4, alto=4
     pdf.set_fill_color(*BLANCO)
     with pdf.table(col_widths=anchos, text_align=aligns, line_height=alto, borders_layout="HORIZONTAL_LINES",
                    headings_style=R.FontFace(emphasis="BOLD", color=BLANCO, fill_color=GUINDA),
-                   cell_fill_color=GUINDA_SUAVE, cell_fill_mode="ROWS", padding=(pad, 1.6, pad, 1.6),
+                   cell_fill_color=ZEBRA, cell_fill_mode="ROWS", padding=(pad, 1.6, pad, 1.6),
                    width=ancho, align="LEFT") as t:
         r = t.row()
         for c in cols:
@@ -238,8 +248,13 @@ def _color_activo(i, it):
 def _caratula(pdf, d, acc, ipc):
     pdf.add_page()
     alto_g = 176
-    pdf.set_fill_color(*GUINDA)
-    pdf.rect(0, 0, W, alto_g, "F")
+    pasos = 70
+    for k in range(pasos):
+        t = k / (pasos - 1)
+        pdf.set_fill_color(*[round(a + (b - a) * t) for a, b in zip(GUINDA, GUINDA_OSC)])
+        pdf.rect(0, alto_g * k / pasos, W, alto_g / pasos + 0.3, "F")
+    pdf.set_fill_color(*ORO)
+    pdf.rect(0, alto_g, W, 1.4, "F")
     pdf.image(str(R.MARCA / "ipn-escudo-blanco.png"), x=ML, y=14, h=30)
     pdf.set_fill_color(*BLANCO)
     pdf.ellipse(W - ML - 29, 14.5, 29, 29, "F")
@@ -258,6 +273,8 @@ def _caratula(pdf, d, acc, ipc):
     pdf.set_font("Barlow", "", 11.5)
     pdf.set_text_color(240, 220, 230)
     pdf.cell(ANCHO, 7, f"Apple, Microsoft, NVIDIA, Tesla y Coca-Cola · {_flarga(d['inicio'])} al {_flarga(d['ultimo'])}")
+    pdf.set_fill_color(*ORO)
+    pdf.rect(ML, 108, 24, 1.1, "F")
     # trazo del rendimiento acumulado de los seis activos, en blanco sobre guinda
     items = acc + [ipc]
     ac = {x["clave"]: EJ._acumulado(d, x) for x in items}
@@ -329,7 +346,7 @@ def _indice_intro(pdf, d, paginas, acc, ipc, sp):
         x, yy = ML + c * (col_w + 10), y + r * 6.4
         pdf.set_xy(x, yy)
         pdf.set_font("BarlowC", "B", 10)
-        pdf.set_text_color(*GUINDA)
+        pdf.set_text_color(*ORO)
         pdf.cell(8, 5.6, f"{i + 1:02d}")
         pdf.set_font("Barlow", "", 9.6)
         pdf.set_text_color(*NEGRO)
@@ -353,7 +370,7 @@ def _indice_intro(pdf, d, paginas, acc, ipc, sp):
     pdf.set_font("Barlow", "B", 12)
     pdf.set_text_color(*GUINDA)
     pdf.multi_cell(ANCHO, 5.8, f"En {acc[0]['stats']['n']} días de mercado {mejor['nombre']} ganó {mejor['efectivo']:+.2f} % y {peor['nombre']} perdió "
-                               f"{abs(peor['efectivo']):.2f} % mientras el IPC apenas se movió {ipc['efectivo']:+.2f} %", new_x="LMARGIN", new_y="NEXT")
+                               f"{abs(peor['efectivo']):.2f} % mientras el IPC apenas se movió {ipc['efectivo']:+.2f} %.", new_x="LMARGIN", new_y="NEXT", align="J")
     pdf.ln(2.4)
     _p(pdf, "En el seminario se vio cómo leer la pizarra de precios de una acción y cómo calcular y describir con estadística su variación y su "
             "rendimiento. Este trabajo aplica esos cálculos al último hecho de Apple, Microsoft, NVIDIA, Tesla y Coca-Cola entre el "
@@ -371,11 +388,11 @@ def _indice_intro(pdf, d, paginas, acc, ipc, sp):
     pdf.cell(ANCHO, 9, "Objetivo de aprendizaje", new_x="LMARGIN", new_y="NEXT")
     pdf.ln(1)
     _p(pdf, "Aplicar a datos reales las fórmulas de rendimiento y de estadística descriptiva vistas en el seminario para llegar a una decisión de "
-            "inversión que se pueda defender con números. En concreto se busca", esp=1.4)
-    puntos = ["calcular la variación porcentual diaria de cada acción y del índice y ordenarlas en una sola tabla",
-              "obtener el rendimiento efectivo del periodo y el rendimiento promedio diario y distinguir para qué sirve cada uno",
-              "medir la dispersión con la desviación estándar y la varianza junto con el rango, la curtosis y la asimetría para leer qué dice cada una del riesgo",
-              "comparar cada acción contra el índice y decidir con esos números cuál comprar, cuál mantener y cuál vender"]
+            "inversión que se pueda defender con números. Para eso se plantean cuatro metas.", esp=1.4)
+    puntos = ["Calcular la variación porcentual diaria de cada acción y del índice y ordenarlas en una sola tabla.",
+              "Obtener el rendimiento efectivo del periodo y el rendimiento promedio diario y distinguir para qué sirve cada uno.",
+              "Medir la dispersión con la desviación estándar y la varianza junto con el rango, la curtosis y la asimetría para leer qué dice cada una del riesgo.",
+              "Comparar cada acción contra el índice y decidir con esos números cuál comprar, cuál mantener y cuál vender."]
     for i, t in enumerate(puntos, 1):
         y = pdf.get_y()
         pdf.set_fill_color(*GUINDA)
@@ -527,7 +544,7 @@ def _emisoras(pdf, d, acc, fichas_, guia):
         pdf.set_line_width(1.1)
         pdf.line(ML, y0 + 0.6, ML, yy + 8.2)
         pdf.set_y(yy + 10.4)
-    _p(pdf, "Cifras en dólares con la UPA y el dividendo del último ejercicio anual reportado a la SEC y los múltiplos calculados con el último hecho del 25 de noviembre",
+    _p(pdf, "Cifras en dólares con la UPA y el dividendo del último ejercicio anual reportado a la SEC y los múltiplos calculados con el último hecho del 25 de noviembre.",
        size=7.6, alto=3.8, color=GRIS, esp=0)
 
 
@@ -574,7 +591,7 @@ def _tabla_variaciones(pdf, d, acc, ipc, var):
         for k, f in enumerate(tramo):
             yy = y0 + hh + k * rh
             if k % 2:
-                pdf.set_fill_color(250, 246, 248)
+                pdf.set_fill_color(*ZEBRA)
                 pdf.rect(x0, yy, bw, rh, "F")
             pdf.set_xy(x0, yy)
             pdf.set_text_color(*GRIS)
@@ -673,7 +690,7 @@ def _graficas(pdf, d, acc, ipc, var):
         pdf.set_xy(ML, yy + fila_h / 2)
         pdf.set_font("Barlow", "", 6.6)
         pdf.set_text_color(*GRIS)
-        pdf.cell(20, 3.4, f"desv. {x['stats']['desv']:.2f} %")
+        pdf.cell(20, 3.4, f"Desv. {x['stats']['desv']:.2f} %")
         _barras_dia(pdf, ML + 22, yy + 1.5, ANCHO - 22, fila_h - 4.5, [var[x["clave"]].get(f) for f in fechas], _color_activo(i, x), lim)
     _fechas_eje(pdf, ML + 22, y + len(items) * fila_h - 2.4, ANCHO - 22, fechas)
     orden = sorted(items, key=lambda x: -x["stats"]["desv"])
@@ -893,13 +910,13 @@ def _conclusion(pdf, d, acc, ipc, sp, fichas_):
     y = pdf.get_y() + 3.4
     pdf.set_xy(ML + 6, y)
     pdf.set_font("Barlow", "B", 7.8)
-    pdf.set_text_color(*GUINDA)
+    pdf.set_text_color(*ORO)
     pdf.cell(ANCHO - 6, 4, "DECISIÓN FINAL", new_x="LMARGIN", new_y="NEXT")
     pdf.ln(0.8)
     pdf.set_x(ML + 6)
     pdf.set_font("BarlowC", "B", 14)
     pdf.set_text_color(*GUINDA)
-    pdf.multi_cell(ANCHO - 6, 6.4, texto.replace(" %", "\u00a0%"), new_x="LMARGIN", new_y="NEXT", align="L")
+    pdf.multi_cell(ANCHO - 6, 6.4, texto.replace(" %", "\u00a0%"), new_x="LMARGIN", new_y="NEXT", align="J")
     pdf.set_fill_color(*GUINDA)
     pdf.rect(ML, y, 1.6, pdf.get_y() - y, "F")
     pdf.ln(2.6)

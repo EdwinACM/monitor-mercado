@@ -35,9 +35,9 @@ INTEGRANTES = ["Cruz Mendoza Edwin Alejandro", "Galindo Alonso Edgar Yashua", "L
                "Uriostegui García Javier Adrian", "Valdez Pichardo David"]
 AUTOR, ASESOR = "Edwin Alejandro Cruz Mendoza", "Mtro. Roberto Ortega Pineda"
 G, GOSC, GSUAVE, GRIS_S, GTXT = "750946", "4F0630", "F7ECF1", "E8E9EA", "636569"
-# serie de cada acción (azul, ocre, jade, ciruela, rosa guinda), validada para daltonismo y contraste; IPC y S&P 500 van en negro y gris del IPN
-AZUL, NARANJA = "1F63B8", "B07A1A"
-COLORES = [(31, 99, 184), (176, 122, 26), (14, 138, 110), (107, 78, 155), (194, 71, 122)]
+# serie de cada acción (azul marino, ámbar, turquesa, violeta, frambuesa), validada para daltonismo y contraste; IPC y S&P 500 van en negro y gris del IPN
+AZUL, NARANJA = "1E4F91", "C2841A"
+COLORES = [(30, 79, 145), (194, 132, 26), (0, 138, 124), (107, 74, 160), (181, 55, 108)]
 NEGRO, GRIS, BLANCO, GUINDA = (35, 31, 32), (99, 101, 105), (255, 255, 255), (117, 9, 70)
 GUINDA_SUAVE, GRIS_SUAVE = (247, 236, 241), (232, 233, 234)
 SUBE, BAJA = (0, 100, 63), (179, 38, 30)
@@ -492,7 +492,7 @@ def _hoja_resumen(ws, wd, we, d, pos, ce):
     ch.x_axis.delete = ch.y_axis.delete = False
     ch.x_axis.tickLblSkip = max(1, len(d["fechas"]) // 8)
     ch.x_axis.tickLblPos = "low"
-    colores = [AZUL, NARANJA, "0E8A6E", "6B4E9B", "C2477A", "636569", "231F20"]
+    colores = [AZUL, NARANJA, "008A7C", "6B4AA0", "B5376C", "636569", "231F20"]
     for k, it in enumerate(items):
         ch.add_data(Reference(wd, min_col=pos[it["clave"]]["acu"], min_row=5, max_row=ult), titles_from_data=True)
         s = ch.series[-1]
@@ -649,7 +649,7 @@ def _hoja_deuda(ws, d):
                 c = ws.cell(r, col, f"={fx}({L}{r0}:{L}{ult})")
                 c.number_format, c.font = "0.00", _fnt()
         _borde(ws, r, 1, 1 + 2 * len(deu), i % 2 == 1)
-    palette = [AZUL, NARANJA, "0E8A6E", "6B4E9B", "C2477A", "636569", "231F20"]
+    palette = [AZUL, NARANJA, "008A7C", "6B4AA0", "B5376C", "636569", "231F20"]
     titulos = {"tasa": "Tasa (%)", "precio": "Precio por título ($)", "monto": "Monto colocado (mdp)"}
     c0 = 2 + 2 * len(deu) + 1
     for n, x in enumerate(deu):
