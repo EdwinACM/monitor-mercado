@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-08T01:25:58.546502-06:00",
+ "actualizado": "2026-12-09T00:29:02.556467-06:00",
  "fuente": "SEC EDGAR (data.sec.gov)",
  "errores": {},
  "empresas": {
@@ -1435,8 +1435,8 @@
     },
     "ultimo": {
      "formulario": "6-K",
-     "presentado": "2026-11-30",
-     "url": "https://www.sec.gov/Archives/edgar/data/1378239/000199937126026471/omab-6k_113026.htm"
+     "presentado": "2026-12-08",
+     "url": "https://www.sec.gov/Archives/edgar/data/1378239/000199937126027169/oma-6k_120826.htm"
     }
    },
    "acciones": {},
