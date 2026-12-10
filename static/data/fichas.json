@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-09T00:29:02.556467-06:00",
+ "actualizado": "2026-12-10T04:11:19.398435-06:00",
  "fuente": "SEC EDGAR (data.sec.gov)",
  "errores": {},
  "empresas": {
@@ -473,16 +473,16 @@
     },
     "ultimo": {
      "formulario": "10-Q",
-     "presentado": "2026-08-26",
-     "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/nvda-20260726.htm"
+     "presentado": "2026-12-09",
+     "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm"
     }
    },
    "acciones": {
     "circulacion": {
-     "valor": 24100000000,
-     "fecha": "2026-08-21",
+     "valor": 24000000000,
+     "fecha": "2026-12-07",
      "formulario": "10-Q",
-     "presentado": "2026-08-26"
+     "presentado": "2026-12-09"
     },
     "emitidas": {
      "valor": 24304000000,
